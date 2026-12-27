@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1013" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Study Hub">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>My Study Hub</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#F4F5F7; --card:#FFFFFF; --fill:#EEF0F4; --line:rgba(17,18,20,.1);
+  --text:#111214; --muted:#616872; --faint:#8A9099;
+  --key:#14161A; --on-key:#FFFFFF;
+  --bad:#B42318;
+}
+html[data-theme="dark"]{
+  --bg:#0E1013; --card:#181B20; --fill:rgba(255,255,255,.07); --line:rgba(255,255,255,.1);
+  --text:#F2F4F7; --muted:#A2A9B4; --faint:#7C838E;
+  --key:#F2F4F7; --on-key:#14161A;
+  --bad:#FF9C8E;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Pretendard",sans-serif;
+  font-size:15px; line-height:1.5; overflow:hidden;
+}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer}
+[hidden]{display:none !important}
+:focus-visible{outline:3px solid #4C7DFF; outline-offset:2px; border-radius:10px}
+
+#sabProbe{position:fixed; left:0; bottom:0; width:0; height:env(safe-area-inset-bottom); pointer-events:none; visibility:hidden}
+
+/* ---------- lock ---------- */
+#lockView{
+  position:fixed; inset:0; overflow-y:auto;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(76,125,255,.10), transparent 60%),
+    radial-gradient(900px 500px at 50% 115%, rgba(20,97,47,.08), transparent 60%),
+    var(--bg);
+}
+.lock-card{width:100%; max-width:392px; display:flex; flex-direction:column; align-items:center; text-align:center}
+.lock-icon{width:78px; height:78px; border-radius:22px; display:block; box-shadow:0 10px 26px rgba(10,16,32,.22), 0 1px 0 rgba(255,255,255,.08) inset; margin-bottom:16px}
+.lock-title{font-size:23px; font-weight:800; letter-spacing:-.025em; margin:0; line-height:1.25}
+.lock-sub{font-size:13.5px; color:var(--muted); margin:6px 0 0}
+.pw-wrap{position:relative; width:100%; margin-top:22px}
+#pw{
+  width:100%; height:56px; padding:0 56px 0 18px; border-radius:16px;
+  border:1.5px solid var(--line); background:var(--card); color:var(--text);
+  font:inherit; font-size:17px; letter-spacing:.02em; outline:none;
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+#pw::placeholder{color:var(--faint); letter-spacing:0}
+#pw:focus{border-color:var(--text); box-shadow:0 0 0 4px rgba(76,125,255,.16)}
+.pw-toggle{position:absolute; right:6px; top:6px; width:44px; height:44px; display:grid; place-items:center; border-radius:12px; color:var(--muted)}
+.pw-toggle svg{width:22px; height:22px}
+.pw-toggle:active{background:var(--fill)}
+.lock-err{width:100%; text-align:left; margin:10px 2px 0; font-size:13px; font-weight:700; color:var(--bad)}
+.remember{display:flex; gap:10px; align-items:flex-start; text-align:left; width:100%; margin-top:14px; font-size:13.5px; font-weight:600}
+.remember input{width:20px; height:20px; margin:1px 0 0; flex:none; accent-color:var(--key)}
+.remember small{display:block; font-size:11.5px; font-weight:500; color:var(--faint); line-height:1.45; margin-top:1px}
+.primary{width:100%; height:54px; margin-top:18px; border-radius:16px; background:var(--key); color:var(--on-key); font-size:16.5px; font-weight:800; letter-spacing:-.01em; transition:opacity .15s ease, transform .08s ease}
+.primary:active{transform:scale(.99); opacity:.88}
+.primary[disabled]{opacity:.55}
+.lock-foot{margin-top:22px; font-size:11.5px; color:var(--faint); text-align:center; line-height:1.6}
+.shake{animation:shake .34s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+
+/* ---------- hub ---------- */
+#hubView{position:fixed; inset:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); background:var(--bg)}
+#hubFrame{display:block; width:100%; height:100%; border:0; background:var(--bg)}
+
+/* ---------- app viewer ---------- */
+#appView{position:fixed; inset:0; display:flex; flex-direction:column; background:var(--bg)}
+#appBar{
+  flex:none; display:flex; align-items:center; gap:6px;
+  height:calc(46px + env(safe-area-inset-top)); padding:env(safe-area-inset-top) 8px 0;
+  background:var(--bg); border-bottom:1px solid var(--line);
+}
+.bar-btn{flex:none; height:36px; min-width:36px; padding:0 11px; border-radius:11px; background:var(--fill); font-size:13px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap}
+.bar-btn svg{width:16px; height:16px}
+.bar-btn:active{opacity:.72}
+.bar-title{flex:1 1 auto; min-width:0; text-align:center; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted)}
+#appFrame{flex:1 1 auto; width:100%; border:0; display:block; background:var(--bg)}
+
+/* ---------- busy / toast ---------- */
+#busy{position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:rgba(10,12,16,.42); color:#fff; font-size:13.5px; font-weight:700; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
+.spinner{width:28px; height:28px; border-radius:50%; border:3px solid rgba(255,255,255,.28); border-top-color:#fff; animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%, 14px); z-index:70; max-width:calc(100vw - 32px); padding:11px 16px; border-radius:14px; background:#17191E; color:#fff; font-size:13px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease}
+#toast.on{opacity:1; transform:translate(-50%, 0)}
+</style>
+</head>
+<body>
+<div id="sabProbe" aria-hidden="true"></div>
+
+<main id="lockView">
+  <form id="lockForm" class="lock-card" novalidate autocomplete="off">
+    <img class="lock-icon" src="icon-180.png" alt="" width="78" height="78">
+    <h1 class="lock-title">My Study Hub</h1>
+    <p class="lock-sub">비밀번호를 입력해 잠금을 풀어주세요</p>
+    <div class="pw-wrap">
+      <input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="비밀번호" aria-label="비밀번호">
+      <button type="button" id="pwToggle" class="pw-toggle" aria-label="비밀번호 보기" aria-pressed="false">
+        <svg id="eyeOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg id="eyeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M3 3l18 18"/><path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.2 3.9M6.6 7.6A16.6 16.6 0 0 0 2.5 12S6 18 12 18c1.6 0 3-.4 4.2-1"/></svg>
+      </button>
+    </div>
+    <p id="lockErr" class="lock-err" role="alert" hidden></p>
+    <label class="remember" for="remember">
+      <input type="checkbox" id="remember">
+      <span>이 기기에서 기억하기<small>체크하면 브라우저를 닫아도 유지 · 체크하지 않으면 사파리를 닫을 때 다시 잠깁니다</small></span>
+    </label>
+    <button type="submit" id="unlockBtn" class="primary">잠금 해제</button>
+  </form>
+  <p class="lock-foot">AES-256-GCM · PBKDF2-SHA256 · 이 기기에서만 복호화됩니다</p>
+</main>
+
+<div id="hubView" hidden><iframe id="hubFrame" title="Study Hub"></iframe></div>
+
+<div id="appView" hidden>
+  <div id="appBar">
+    <button type="button" id="btnBack" class="bar-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>허브로</button>
+    <span id="appTitle" class="bar-title"></span>
+    <button type="button" id="btnLockApp" class="bar-btn" aria-label="잠금"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
+  </div>
+  <iframe id="appFrame" title="학습 앱"></iframe>
+</div>
+
+<div id="busy" hidden><div class="spinner"></div><span id="busyText">복호화 중…</span></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var APP_IDS = ['app-01', 'app-02', 'app-03', 'app-04', 'app-05', 'app-06', 'app-07', 'app-08'];
+  var PAYLOAD = 'payload/';
+  var ITER_DEFAULT = 310000;
+  var VERIFY_HASH = '55f6e014630f1af8ee985018f66b65ae74b8542027acdf41bf0f1b991b9cad2d'; // sha-256 of the verification token
+
+  function $(id) { return document.getElementById(id); }
+  var lockView = $('lockView'), hubView = $('hubView'), appView = $('appView');
+  var hubFrame = $('hubFrame'), appFrame = $('appFrame');
+  var pwInput = $('pw'), lockErr = $('lockErr'), unlockBtn = $('unlockBtn'), lockForm = $('lockForm');
+  var remember = $('remember'), appTitle = $('appTitle');
+
+  var state = { pw: null, app: null, hubLoaded: false };
+  var keyCache = {};
+  var toastTimer = null;
+
+  /* ---------- helpers ---------- */
+  function b64dec(s) {
+    var bin = atob(s), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function utf8dec(buf) { return new TextDecoder('utf-8').decode(buf); }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  }
+  function initTheme() {
+    var t = null;
+    try { t = localStorage.getItem('sh.theme'); } catch (e) {}
+    if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    applyTheme(t);
+  }
+
+  var busyEl = $('busy'), busyText = $('busyText');
+  function showBusy(txt) { busyText.textContent = txt || '처리 중…'; busyEl.hidden = false; }
+  function hideBusy() { busyEl.hidden = true; }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2800);
+  }
+
+  function showLockErr(msg) { lockErr.textContent = msg; lockErr.hidden = !msg; }
+  function shake() {
+    var card = lockForm;
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+  }
+
+  /* ---------- crypto ---------- */
+  function deriveKey(pw, saltB64, iter) {
+    var ck = saltB64 + '|' + (iter || ITER_DEFAULT);
+    if (keyCache[ck]) return Promise.resolve(keyCache[ck]);
+    return crypto.subtle.importKey('raw', utf8(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: b64dec(saltB64), iterations: iter || ITER_DEFAULT, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+    }).then(function (k) { keyCache[ck] = k; return k; });
+  }
+  function decryptItem(item, pw) {
+    if (!item || !item.salt || !item.iv || !item.ct) return Promise.reject(new Error('bad item'));
+    return deriveKey(pw, item.salt, item.iter).then(function (key) {
+      return crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64dec(item.iv), additionalData: utf8(item.name || '') },
+        key, b64dec(item.ct)
+      );
+    }).then(function (pt) { return utf8dec(pt); });
+  }
+  function fetchItem(name) {
+    return fetch(PAYLOAD + name + '.enc.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function hexOf(buf) {
+    var u = new Uint8Array(buf), hex = '';
+    for (var i = 0; i < u.length; i++) hex += ('0' + u[i].toString(16)).slice(-2);
+    return hex;
+  }
+  function verifyPassword(pw) {
+    return fetchItem('verify').then(function (item) {
+      return decryptItem(item, pw).then(function (txt) {
+        return crypto.subtle.digest('SHA-256', utf8(txt.trim())).then(function (buf) { return hexOf(buf) === VERIFY_HASH; });
+      }, function () { return false; });
+    }, function () { var e = new Error('net'); e.code = 'net'; throw e; });
+  }
+
+  /* ---------- storage of the remembered password ---------- */
+  function stashPw(pw, persist) {
+    try {
+      sessionStorage.setItem('sh.pw', pw);
+      if (persist) localStorage.setItem('sh.pw', pw); else localStorage.removeItem('sh.pw');
+    } catch (e) {}
+  }
+  function storedPw() {
+    try { return sessionStorage.getItem('sh.pw') || localStorage.getItem('sh.pw'); } catch (e) { return null; }
+  }
+  function clearStored() {
+    try { sessionStorage.removeItem('sh.pw'); localStorage.removeItem('sh.pw'); } catch (e) {}
+  }
+
+  /* ---------- views ---------- */
+  function notifyShown() {
+    try { hubFrame.contentWindow.postMessage({ source: 'sh-shell', type: 'shown' }, '*'); } catch (e) {}
+  }
+  function showLock() {
+    hubView.hidden = true; appView.hidden = true; lockView.hidden = false;
+    setTimeout(function () { try { pwInput.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function showHub() {
+    lockView.hidden = true; appView.hidden = true; hubView.hidden = false;
+    notifyShown();
+  }
+  function closeApp() {
+    if (!state.app) return;
+    state.app = null;
+    try { appFrame.srcdoc = ''; } catch (e) {}
+    appView.hidden = true; hubView.hidden = false;
+    notifyShown();
+  }
+  function lock() {
+    clearStored();
+    state.pw = null; state.app = null; state.hubLoaded = false; keyCache = {};
+    try { appFrame.srcdoc = ''; hubFrame.srcdoc = ''; } catch (e) {}
+    try { if (history.state && history.state.app) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    pwInput.value = '';
+    showLockErr('');
+    showLock();
+  }
+
+  /* ---------- storage shim + CSS var injected into each decrypted app ---------- */
+  function measureSab() {
+    var p = $('sabProbe');
+    if (!p) return 0;
+    var h = p.getBoundingClientRect().height;
+    return isFinite(h) ? Math.round(h) : 0;
+  }
+  function shimCode(id) {
+    return "(function(){var P='sh.app." + id + ".';"
+      + "function mk(store){var api={"
+      + "getItem:function(k){try{return store.getItem(P+k)}catch(e){return null}},"
+      + "setItem:function(k,v){try{store.setItem(P+k,String(v))}catch(e){}},"
+      + "removeItem:function(k){try{store.removeItem(P+k)}catch(e){}},"
+      + "clear:function(){try{var ks=[],i,k;for(i=0;i<store.length;i++){k=store.key(i);if(k&&k.indexOf(P)===0)ks.push(k)}for(i=0;i<ks.length;i++)store.removeItem(ks[i])}catch(e){}},"
+      + "key:function(i){try{var out=[],j,k;for(j=0;j<store.length;j++){k=store.key(j);if(k&&k.indexOf(P)===0)out.push(k.slice(P.length))}return out[i]===undefined?null:out[i]}catch(e){return null}}};"
+      + "try{Object.defineProperty(api,'length',{get:function(){try{var n=0,i,k;for(i=0;i<store.length;i++){k=store.key(i);if(k&&k.indexOf(P)===0)n++}return n}catch(e){return 0}}})}catch(e){}"
+      + "return api}"
+      + "try{var ls=mk(window.localStorage),ss=mk(window.sessionStorage);"
+      + "Object.defineProperty(window,'localStorage',{configurable:true,enumerable:true,get:function(){return ls}});"
+      + "Object.defineProperty(window,'sessionStorage',{configurable:true,enumerable:true,get:function(){return ss}});"
+      + "}catch(e){}})();";
+  }
+  function injectShell(html, id) {
+    var sab = measureSab();
+    var shim = '<' + 'script>' + shimCode(id) + '<' + '/script>'
+      + '<style>:root{--sh-sab:' + sab + 'px}</style>';
+    var m = html.match(/<meta[^>]+charset[^>]*>/i);
+    if (m) { var at = m.index + m[0].length; return html.slice(0, at) + shim + html.slice(at); }
+    var h = html.match(/<head[^>]*>/i);
+    if (h) { var a2 = h.index + h[0].length; return html.slice(0, a2) + shim + html.slice(a2); }
+    return shim + html;
+  }
+
+  /* ---------- unlock / open app ---------- */
+  function unlock(pw) {
+    return verifyPassword(pw).then(function (ok) {
+      if (!ok) return 'bad';
+      showBusy('허브 여는 중…');
+      return fetchItem('hub').then(function (item) {
+        return decryptItem(item, pw);
+      }).then(function (html) {
+        state.pw = pw;
+        if (!state.hubLoaded) {
+          hubFrame.srcdoc = html;
+          state.hubLoaded = true;
+        }
+        showHub();
+        hideBusy();
+        return 'ok';
+      });
+    }, function (e) {
+      hideBusy();
+      if (e && e.code === 'net') return 'net';
+      return 'err';
+    }).catch(function () { hideBusy(); return 'err'; });
+  }
+
+  function openApp(id) {
+    if (!state.pw || APP_IDS.indexOf(id) < 0) return;
+    showBusy('여는 중…');
+    fetchItem(id).then(function (item) {
+      return decryptItem(item, state.pw);
+    }).then(function (html) {
+      var tm = html.match(/<title>([^<]*)<\/title>/i);
+      appTitle.textContent = tm ? tm[1] : '';
+      state.app = id;
+      appFrame.srcdoc = injectShell(html, id);
+      hubView.hidden = true; appView.hidden = false;
+      try {
+        if (!(history.state && history.state.app)) history.pushState({ app: id }, '', '#app');
+      } catch (e) {}
+    }).catch(function () {
+      toast('앱을 불러오지 못했습니다. 연결을 확인해 주세요.');
+    }).then(function () { hideBusy(); });
+  }
+
+  /* ---------- events ---------- */
+  lockForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pw = pwInput.value;
+    if (!pw) { showLockErr('비밀번호를 입력해 주세요.'); pwInput.focus(); return; }
+    showLockErr('');
+    unlockBtn.disabled = true; unlockBtn.textContent = '확인 중…';
+    unlock(pw).then(function (res) {
+      unlockBtn.disabled = false; unlockBtn.textContent = '잠금 해제';
+      if (res === 'ok') {
+        stashPw(pw, remember.checked);
+        pwInput.value = '';
+      } else if (res === 'bad') {
+        showLockErr('비밀번호가 맞지 않습니다.');
+        shake();
+        pwInput.select();
+      } else if (res === 'net') {
+        showLockErr('네트워크에 연결할 수 없습니다. 연결을 확인하고 다시 시도해 주세요.');
+      } else {
+        showLockErr('잠금을 해제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      }
+    });
+  });
+
+  $('pwToggle').addEventListener('click', function () {
+    var on = pwInput.type === 'password';
+    pwInput.type = on ? 'text' : 'password';
+    $('eyeOn').style.display = on ? 'none' : '';
+    $('eyeOff').style.display = on ? '' : 'none';
+    this.setAttribute('aria-pressed', on ? 'true' : 'false');
+    this.setAttribute('aria-label', on ? '비밀번호 숨기기' : '비밀번호 보기');
+    pwInput.focus();
+  });
+
+  $('btnBack').addEventListener('click', function () {
+    if (!state.app) return;
+    if (history.state && history.state.app) history.back(); else closeApp();
+  });
+  $('btnLockApp').addEventListener('click', function () { lock(); });
+  window.addEventListener('popstate', function () { if (state.app) closeApp(); });
+
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== hubFrame.contentWindow) return;
+    var d = ev.data || {};
+    if (d.source !== 'sh-hub') return;
+    if (d.type === 'open') openApp(d.id);
+    else if (d.type === 'lock') lock();
+    else if (d.type === 'theme') applyTheme(d.theme);
+  });
+
+  /* ---------- boot ---------- */
+  initTheme();
+  (function boot() {
+    var pw = storedPw();
+    if (!pw) { showLock(); return; }
+    showBusy('잠금 확인 중…');
+    unlock(pw).then(function (res) {
+      if (res === 'ok') return;
+      hideBusy();
+      if (res === 'bad') clearStored();
+      showLock();
+    });
+  })();
+})();
+</script>
+</body>
+</html>
