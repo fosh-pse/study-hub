@@ -318,6 +318,7 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 
   /* ---------- unlock / open app ---------- */
   function unlock(pw) {
+    keyCache = {}; // never reuse a key derived from an earlier password attempt
     return verifyPassword(pw).then(function (ok) {
       if (!ok) return 'bad';
       showBusy('허브 여는 중…');
