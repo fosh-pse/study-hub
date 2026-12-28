@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>reset local test state</title></head>
+<body><p id="s">…</p>
+<script>
+try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+document.getElementById('s').textContent = 'cleared: ' + localStorage.length + ' keys left';
+</script></body></html>
