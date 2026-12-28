@@ -104,6 +104,25 @@ button{font:inherit; color:inherit; background:none; border:0; padding:0; cursor
 #toast{position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translate(-50%, 14px); z-index:70; max-width:calc(100vw - 32px); padding:11px 16px; border-radius:14px; background:#17191E; color:#fff; font-size:13px; font-weight:700; box-shadow:0 8px 24px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease}
 #toast.on{opacity:1; transform:translate(-50%, 0)}
 </style>
+
+<style id="rh-layer">
+/* Readability layer 2026-12-28 · study-hub 잠금 화면·앱 바 */
+body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.68;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+#lockView{padding-left:24px;padding-right:24px}
+.lock-card{max-width:400px}
+.lock-icon{width:84px;height:84px;border-radius:24px;margin-bottom:20px}
+.lock-title{font-size:25px;line-height:1.3;letter-spacing:-.02em}
+.lock-sub{font-size:15px;line-height:1.6;margin-top:8px}
+.pw-wrap{margin-top:26px}
+#pw{height:58px;border-radius:16px;font-size:17px}
+.remember{margin-top:16px;font-size:14.5px;line-height:1.55}
+.remember small{font-size:12.5px;line-height:1.6;margin-top:2px}
+.primary{height:56px;margin-top:22px;font-size:17px;border-radius:16px}
+.lock-foot{margin-top:26px;font-size:12.5px;line-height:1.7}
+#appBar{height:calc(52px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;gap:8px}
+.bar-btn{height:42px;min-width:42px;padding:0 13px;font-size:14px;border-radius:12px}
+.bar-title{font-size:14.5px;font-weight:700}
+</style>
 </head>
 <body>
 <div id="sabProbe" aria-hidden="true"></div>
