@@ -1,7 +1,30 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>reset local test state</title></head>
-<body><p id="s">…</p>
+<html lang="ko"><head><meta charset="utf-8"><title>local test state helper</title></head>
+<body><pre id="s">…</pre>
 <script>
-try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
-document.getElementById('s').textContent = 'cleared: ' + localStorage.length + ' keys left';
+(function(){
+  var q = String(location.search || '');
+  var out = {};
+  try {
+    if (q.indexOf('clear=1') >= 0) { localStorage.clear(); sessionStorage.clear(); out.cleared = true; }
+    if (q.indexOf('seed=ipad') >= 0) {
+      var seed = {
+        'sh.hub.v1.done.2026-12-27': '{"app-04":1}',
+        'sh.app.app-02.afm_done_t1l1': '{"score":4,"total":4,"xp":30,"at":"2026-12-18T22:33:47.431Z"}',
+        'sh.app.app-02.afm_done_t1l2': '{"score":4,"total":4,"xp":30,"at":"2026-12-22T14:26:08.132Z"}',
+        'sh.app.app-02.afm_last_study': '2026-12-22',
+        'sh.app.app-02.afm_streak': '1',
+        'sh.app.app-02.afm_xp': '60',
+        'sh.app.app-01.phd_daily_done_2026-12-27': '1',
+        'sh.app.app-01.phd_daily_step_2026-12-27_0': '1'
+      };
+      for (var k in seed) localStorage.setItem(k, seed[k]);
+      out.seeded = Object.keys(seed).length;
+    }
+  } catch (e) { out.error = String(e); }
+  var dump = {};
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); dump[k] = String(localStorage.getItem(k)).slice(0, 90); } } catch (e) { dump.error = String(e); }
+  out.count = localStorage.length; out.keys = dump;
+  document.getElementById('s').textContent = JSON.stringify(out, null, 1);
+})();
 </script></body></html>
