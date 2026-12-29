@@ -1,8 +1,0 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>reset-local</title></head>
-<body><h1>reset-local</h1><button id="b">clear localStorage</button><pre id="out">idle</pre>
-<script>
-document.getElementById('b').addEventListener('click', function(){
-  try { var n = localStorage.length; localStorage.clear(); document.getElementById('out').textContent = 'cleared ' + n + ' keys; now=' + localStorage.length; }
-  catch(e) { document.getElementById('out').textContent = 'err ' + e; }
-});
-</script></body></html>
